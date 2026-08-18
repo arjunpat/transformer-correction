@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 .venv/
 wandb/
+*.egg-info/
 
 # Artifacts and figures are intentionally not ignored: the reproduction repo
 # should ship the paper's cached artifacts and rendered PDFs.

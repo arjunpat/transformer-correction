@@ -23,15 +23,29 @@ three intentionally out-of-scope figures:
 
 ## Setup
 
-The custom Llama implementation is based on `transformers==4.47.1`, so that
-version is pinned.
+The code requires Python 3.12 and was tested with Python 3.12.8, CUDA 12.4,
+PyTorch 2.5.1, and Transformers 4.47.1. Exact package versions from the tested
+environment are pinned in both `pyproject.toml` and `requirements.txt`.
 
 ```bash
-conda create -n tlcm python=3.12
+conda create -n tlcm python=3.12.8
 conda activate tlcm
 pip install -e .
 export HF_TOKEN=...  # required for gated Llama checkpoints
 ```
+
+On the Berkeley cluster, the existing `fa24` environment is compatible:
+
+```bash
+conda activate /scratch/users/arjunpatrawala/conda/envs/fa24
+git clone https://github.com/arjunpat/transformer-correction.git
+cd transformer-correction
+pip install -e .
+```
+
+This setup was validated on an A100 node by generating a reduced real
+activation-statistics artifact and then rendering both corresponding PDFs from
+that artifact.
 
 `tlcm/modeling_llama_tlcm.py` contains the exact Llama modifications used for
 the interventions. It is imported directly by this package; it does **not**
