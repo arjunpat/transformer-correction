@@ -1,6 +1,11 @@
 # LLM Layers Immediately Correct Each Other
 
-Reproduction code for **“LLM Layers Immediately Correct Each Other.”**
+[![NeurIPS 2025](https://img.shields.io/badge/NeurIPS-2025-4b44ce.svg)](https://openreview.net/forum?id=7DY7kB8wyZ)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+Reproduction code for **“LLM Layers Immediately Correct Each Other,”** published
+at NeurIPS 2025. An arXiv link will be added soon.
 
 The repository separates every experiment into two stages:
 
@@ -11,15 +16,6 @@ The repository separates every experiment into two stages:
 
 This makes the scientific computation inspectable while allowing every paper
 figure to be regenerated quickly from the committed artifacts.
-
-## Scope
-
-The code covers all main-paper figures and all appendix figures except the
-three intentionally out-of-scope figures:
-
-- the RMSNorm schematic (`rmsnorm.pdf`);
-- the attention-to-MLP cross matrix (`m_attn_cross_mlp.pdf`);
-- the high-alpha saturation plot (`correction_diminishes.pdf`).
 
 ## Setup
 
@@ -34,7 +30,7 @@ pip install -e .
 export HF_TOKEN=...  # required for gated Llama checkpoints
 ```
 
-On the Berkeley cluster, the existing `fa24` environment is compatible:
+The Berkeley `fa24` environment is also compatible:
 
 ```bash
 conda activate /scratch/users/arjunpatrawala/conda/envs/fa24
@@ -43,65 +39,27 @@ cd transformer-correction
 pip install -e .
 ```
 
-This setup was validated on an A100 node by generating a reduced real
-activation-statistics artifact and then rendering both corresponding PDFs from
-that artifact.
-
 `tlcm/modeling_llama_tlcm.py` contains the exact Llama modifications used for
-the interventions. It is imported directly by this package; it does **not**
-modify the installed `transformers` package. The additions expose:
+the interventions without modifying the installed `transformers` package. That
+file retains its upstream Apache 2.0 license notice.
 
-- `return_mlp_attn=True` for interleaved attention/MLP residual snapshots;
-- `alpha` and `alpha_layer` for contribution-scaling interventions;
-- `jacobian_layer` for the layer-contribution Jacobian.
+## Reproducing the figures
 
-## Generate artifacts
-
-Run commands from the repository root. All scripts use `device_map="auto"` by
-default. Model weights are loaded in their checkpoint dtype.
+Run commands from the repository root. First generate artifacts:
 
 ```bash
-# Figures 1 and 2; appendix model grid
 python experiments/similarity_matrices.py
-
-# Appendix PCA and cross-token null distributions
 python experiments/activation_statistics.py
-
-# Figure 3a
 python experiments/sublayer_matrices.py
-
-# Figure 3b and appendix all-layer intervention curves
 python experiments/alpha_sweep.py
-
-# Figure 4 and appendix Jacobian sanity check (very expensive)
 python experiments/jacobians.py
 
-# Appendix training-checkpoint figures
 python experiments/olmo_checkpoints.py --profile olmo7b
 python experiments/olmo_checkpoints.py --profile olmo2-1b
 python experiments/olmo_checkpoints.py --profile olmo2-7b
 ```
 
-Each script accepts `--help`. The similarity scripts checkpoint after each
-model, the OLMo script after each revision, and the Jacobian script after every
-pair, so interrupted cluster jobs can be resumed.
-
-### Expected artifact files
-
-| Artifact | Produced by | Used for |
-|---|---|---|
-| `similarity_matrices.pt` | `similarity_matrices.py` | Figures 1, 2; appendix model grid |
-| `activation_statistics.pt` | `activation_statistics.py` | Appendix PCA and null distributions |
-| `sublayer_matrices.pt` | `sublayer_matrices.py` | Figure 3a |
-| `alpha_sweep.pt` | `alpha_sweep.py` | Figure 3b; appendix all-layer sweep |
-| `jacobians.pt` | `jacobians.py` | Figure 4; appendix Jacobian sanity check |
-| `olmo7b_checkpoints.pt` | `olmo_checkpoints.py --profile olmo7b` | OLMo 7B appendix figure |
-| `olmo2_1b_checkpoints.pt` | `olmo_checkpoints.py --profile olmo2-1b` | OLMo 2 1B appendix figure |
-| `olmo2_7b_checkpoints.pt` | `olmo_checkpoints.py --profile olmo2-7b` | OLMo 2 7B appendix figure |
-
-## Render figures
-
-After artifacts are present:
+Then render the PDFs:
 
 ```bash
 python plots/fig1_diverse_models.py
@@ -118,23 +76,18 @@ python plots/appendix_olmo_checkpoints.py --profile olmo2-1b
 python plots/appendix_olmo_checkpoints.py --profile olmo2-7b
 ```
 
-## Figure map
-
-| Paper figure | Plot script | Experiment artifact |
+| Paper result | Artifact generator | Figure renderer |
 |---|---|---|
-| Figure 1: model-family similarity matrices | `fig1_diverse_models.py` | `similarity_matrices.pt` |
-| Figure 2: token position and TLCM cutoff | `fig2_activation_statistics.py` | `similarity_matrices.pt` |
-| Figure 3a: attention/MLP matrices | `fig3_sublayers_and_adaptivity.py` | `sublayer_matrices.pt` |
-| Figure 3b: adaptive correction | `fig3_sublayers_and_adaptivity.py` | `alpha_sweep.pt` |
-| Figure 4a/b: Jacobian eigenspaces | `fig4_jacobians.py` | `jacobians.pt` |
-| Appendix: contribution PCA / empirical null | `appendix_activation_statistics.py` | `activation_statistics.pt` |
-| Appendix: extended model matrices | `appendix_model_grid.py` | `similarity_matrices.pt` |
-| Appendix: all-layer adaptivity | `appendix_alpha_sweep.py` | `alpha_sweep.pt` |
-| Appendix: Jacobian sanity check | `appendix_jacobian_sanity.py` | `jacobians.pt` |
-| Appendix: OLMo checkpoints | `appendix_olmo_checkpoints.py` | three OLMo artifacts |
+| Figures 1–2; appendix model grid | `similarity_matrices.py` | `fig1_diverse_models.py`, `fig2_activation_statistics.py`, `appendix_model_grid.py` |
+| Figure 3a | `sublayer_matrices.py` | `fig3_sublayers_and_adaptivity.py` |
+| Figure 3b; appendix all-layer sweep | `alpha_sweep.py` | `fig3_sublayers_and_adaptivity.py`, `appendix_alpha_sweep.py` |
+| Figure 4; Jacobian sanity check | `jacobians.py` | `fig4_jacobians.py`, `appendix_jacobian_sanity.py` |
+| Appendix PCA and empirical null | `activation_statistics.py` | `appendix_activation_statistics.py` |
+| Appendix OLMo checkpoints | `olmo_checkpoints.py` | `appendix_olmo_checkpoints.py` |
 
 ## Notes on exact reproduction
 
+- All scripts accept `--help`; long experiments checkpoint their progress.
 - WikiText is shuffled with seed 42. Intervention token sampling uses seed 0.
 - The original exploratory notebooks sampled intervention tokens without a
   seed. Curves from a fresh run therefore preserve the reported behavior but
